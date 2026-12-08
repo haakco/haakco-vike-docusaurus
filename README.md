@@ -93,6 +93,7 @@ The shared package does not force content annotations, but it is designed to wor
 - `data-pagefind-weight` for custom ranking
 
 The recommended pattern is:
+
 - keep the base integration minimal
 - enable `metadata`, `filters`, and `sorting` through config
 - use `data-pagefind-*` annotations only where a project needs more control
