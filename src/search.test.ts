@@ -252,6 +252,36 @@ describe('createPagefindSearchClient', () => {
     ]);
   });
 
+  it('loads only the result fragments within the limit', async () => {
+    const baseUrl = await createFixtureBaseUrl({
+      'pagefind/pagefind.js': `
+        globalThis.__pagefindLoadedFragments = [];
+
+        export async function init() {}
+
+        export async function search() {
+          return {
+            results: ["a", "b", "c"].map((id) => ({
+              id,
+              data: async () => {
+                globalThis.__pagefindLoadedFragments.push(id);
+                return { url: "/docs/" + id, excerpt: id, meta: { title: id } };
+              },
+            })),
+          };
+        }
+      `,
+    });
+
+    const { createPagefindSearchClient } = await import('./search.js');
+    const client = createPagefindSearchClient({ baseUrl, highlightParam: false });
+
+    const results = await client.search('anything', { limit: 2 });
+
+    expect(results.map((result) => result.url)).toEqual(['/docs/a', '/docs/b']);
+    expect((globalThis as Record<string, unknown>).__pagefindLoadedFragments).toEqual(['a', 'b']);
+  });
+
   it('returns null filters when the pagefind module does not expose them', async () => {
     const baseUrl = await createFixtureBaseUrl({
       'pagefind/pagefind.js': `

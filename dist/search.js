@@ -110,8 +110,10 @@ export const createPagefindSearchClient = ({ baseUrl, ...options }) => {
                 filters: options.filters ?? resolvedFeatures.defaultFilters,
                 sort: options.sort ?? resolvedFeatures.defaultSort,
             });
-            const rawResults = await Promise.all(response.results.map((result) => result.data()));
-            const limitedResults = rawResults.slice(0, options.limit ?? rawResults.length);
+            // Each result's data() fetches its own fragment, so only the results within the limit load one.
+            const limitedResults = await Promise.all(response.results
+                .slice(0, options.limit ?? response.results.length)
+                .map((result) => result.data()));
             return limitedResults.map((result) => {
                 const meta = (result.meta ?? {});
                 const url = resolvedFeatures.highlighting
