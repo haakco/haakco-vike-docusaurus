@@ -1,6 +1,6 @@
 {
   "name": "@haakco/vike-plugin-docusaurus",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Vike plugin and build helpers for serving a Docusaurus site with Pagefind",
   "license": "MIT",
   "type": "module",
